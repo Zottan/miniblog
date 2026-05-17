@@ -102,6 +102,37 @@ app.post('/login', async (req, res) => {
     res.json({ token });
 });
 
+app.post('/posts', async (req, res) => {
+
+    const { title, content } = req.body;
+
+    const post = await prisma.post.create({
+        data: {
+            title,
+            content
+        }
+    });
+
+    res.json(post);
+
+});
+
+app.delete('/comments/:id', async (req, res) => {
+
+    const commentId = Number(req.params.id);
+
+    await prisma.comment.delete({
+        where: {
+            id: commentId
+        }
+    });
+
+    res.json({
+        message: 'Komment törölve'
+    });
+
+});
+
 if (require.main === module) {
 
     app.listen(3000, () => {

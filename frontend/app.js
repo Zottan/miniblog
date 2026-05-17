@@ -1,5 +1,5 @@
 const postsContainer = document.getElementById('posts');
-const commentForm = document.getElementById('comment-form');
+const postForm = document.getElementById('post-form');
 
 // Postok lekérése
 async function loadPosts() {
@@ -13,53 +13,131 @@ async function loadPosts() {
     posts.forEach(post => {
 
         const postDiv = document.createElement('div');
+
         postDiv.classList.add('post');
 
         let commentsHtml = '';
 
         post.comments.forEach(comment => {
+
             commentsHtml += `
                 <div class="comment">
-                    ${comment.text}
+
+                    <p>${comment.text}</p>
+
+                    <button onclick="deleteComment(${comment.id})">
+                        Komment törlése
+                    </button>
+
                 </div>
             `;
         });
 
         postDiv.innerHTML = `
             <h3>${post.title}</h3>
+
             <p>${post.content}</p>
 
             <h4>Kommentek</h4>
+
             ${commentsHtml}
+
+            <form class="comment-form" data-postid="${post.id}">
+
+                <textarea
+                    placeholder="Írj kommentet..."
+                    required
+                ></textarea>
+
+                <button type="submit">
+                    Komment küldése
+                </button>
+
+            </form>
         `;
 
         postsContainer.appendChild(postDiv);
     });
+
+    setupCommentForms();
 }
 
-// Komment küldése
-commentForm.addEventListener('submit', async (event) => {
+// Komment formok kezelése
+function setupCommentForms() {
+
+    const commentForms = document.querySelectorAll('.comment-form');
+
+    commentForms.forEach(form => {
+
+        form.addEventListener('submit', async (event) => {
+
+            event.preventDefault();
+
+            const postId = Number(form.dataset.postid);
+
+            const textarea = form.querySelector('textarea');
+
+            const text = textarea.value;
+
+            await fetch('http://localhost:3000/comments', {
+
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    text,
+                    postId
+                })
+            });
+
+            textarea.value = '';
+
+            loadPosts();
+        });
+    });
+}
+
+// Komment törlés
+async function deleteComment(commentId) {
+
+    await fetch(`http://localhost:3000/comments/${commentId}`, {
+
+        method: 'DELETE'
+    });
+
+    loadPosts();
+}
+
+// Új post létrehozása
+postForm.addEventListener('submit', async (event) => {
 
     event.preventDefault();
 
-    const postId = document.getElementById('postId').value;
-    const commentText = document.getElementById('commentText').value;
+    const title = document.getElementById('postTitle').value;
 
-    await fetch('http://localhost:3000/comments', {
+    const content = document.getElementById('postContent').value;
+
+    await fetch('http://localhost:3000/posts', {
+
         method: 'POST',
+
         headers: {
             'Content-Type': 'application/json'
         },
+
         body: JSON.stringify({
-            text: commentText,
-            postId: Number(postId)
+            title,
+            content
         })
     });
 
-    commentForm.reset();
+    postForm.reset();
 
     loadPosts();
 });
 
-// Oldal betöltésekor postok lekérése
+// Első betöltés
 loadPosts();

@@ -80,3 +80,20 @@ button:hover {
     }
 
 }
+.comment button {
+    margin-top: 10px;
+    background-color: darkred;
+}
+
+.comment-form {
+    margin-top: 15px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+#create-post-section {
+    margin-bottom: 20px;
+}
